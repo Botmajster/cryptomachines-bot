@@ -1,0 +1,62 @@
+import { Bot, webhookCallback } from "grammy";
+
+const bot = new Bot(process.env.BOT_TOKEN);
+
+const rewards = [
+  { text: "🎟️ Ďalší pokus zadarmo", value: "free" },
+  { text: "💎 0.1 TON", value: "0.1" },
+  { text: "💎 0.3 TON", value: "0.3" },
+  { text: "💎 0.5 TON", value: "0.5" },
+  { text: "🔥 1 TON", value: "1" }
+];
+
+bot.command("start", (ctx) => {
+  ctx.reply(`🎁 <b>Crypto Machines</b>\n\nOtváraj mystery boxy a hraj lotériu!`, {
+    parse_mode: "HTML",
+    reply_markup: {
+      inline_keyboard: [
+        [{ text: "🎁 Otvoriť Mystery Box", callback_data: "open_box" }],
+        [{ text: "🎟️ Lotéria - 1 TON", callback_data: "lottery" }]
+      ]
+    }
+  });
+});
+
+bot.callbackQuery("open_box", async (ctx) => {
+  const reward = rewards[Math.floor(Math.random() * rewards.length)];
+
+  await ctx.answerCallbackQuery("Otvorenie boxu...");
+  await ctx.editMessageText(
+    `🎉 <b>Mystery Box otvorený!</b>\n\n` +
+    `🏆 Vyhrávaš:\n` +
+    `<b>${reward.text}</b>`,
+    {
+      parse_mode: "HTML",
+      reply_markup: {
+        inline_keyboard: [
+          [{ text: "🎁 Otvoriť ďalší box", callback_data: "open_box" }]
+        ]
+      }
+    }
+  );
+});
+
+bot.callbackQuery("lottery", async (ctx) => {
+  await ctx.answerCallbackQuery();
+  await ctx.reply(
+    `💰 Lotéria\n\n` +
+    `Cena vstupenky: <b>1 TON</b>\n` +
+    `Hlavná výhra: <b>50 TON</b>\n\n` +
+    `Pošli 1 TON na adresu:\n` +
+    `<code>EQxxxxxxxxxxxxxxxxxxxxxxxxxx</code>\n\n` +
+    `Po zaplatení napíš /over`,
+    { parse_mode: "HTML" }
+  );
+});
+
+bot.command("over", (ctx) => {
+  ctx.reply("✅ Platba overená (simulácia). Vyhrávaš 50 TON! (v reálnom by som to overil automaticky)");
+});
+
+// Pre Vercel
+export default webhookCallback(bot, "http");

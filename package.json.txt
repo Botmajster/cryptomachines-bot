@@ -1,0 +1,11 @@
+{
+  "name": "cryptomachines-bot",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch api/webhook.js"
+  },
+  "dependencies": {
+    "grammy": "^1.30.0"
+  }
+}
